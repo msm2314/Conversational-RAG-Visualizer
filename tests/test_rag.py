@@ -1,7 +1,7 @@
-from rag_pipeline import process_pdfs, ask_question
+from backend.rag_pipeline import process_pdfs, ask_question
 
 
-with open("sample.pdf", "rb") as pdf_file:
+with open("data/sample.pdf", "rb") as pdf_file:
 
     vector_store = process_pdfs([pdf_file])
 

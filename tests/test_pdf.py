@@ -1,6 +1,6 @@
-from pdf_processor import extract_pdf_text
+from backend.pdf_processor import extract_pdf_text
 
-with open("sample.pdf", "rb") as pdf_file:
+with open("data/sample.pdf", "rb") as pdf_file:
 
     documents = extract_pdf_text([pdf_file])
 

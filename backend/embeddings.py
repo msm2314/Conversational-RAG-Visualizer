@@ -1,6 +1,6 @@
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from config import GOOGLE_API_KEY, EMBEDDING_MODEL
+from config.settings import GOOGLE_API_KEY, EMBEDDING_MODEL
 
 
 def get_embedding_model():

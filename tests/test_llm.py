@@ -1,11 +1,11 @@
-from pdf_processor import extract_pdf_text
-from text_chunker import split_documents
-from vector_store import create_vector_store
-from retriever import retrieve_documents
-from llm import generate_answer
+from backend.pdf_processor import extract_pdf_text
+from backend.text_chunker import split_documents
+from backend.vector_store import create_vector_store
+from backend.retriever import retrieve_documents
+from backend.llm import generate_answer
 
 
-with open("sample.pdf", "rb") as pdf_file:
+with open("data/sample.pdf", "rb") as pdf_file:
 
     documents = extract_pdf_text([pdf_file])
 

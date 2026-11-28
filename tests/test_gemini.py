@@ -1,6 +1,6 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from config import GOOGLE_API_KEY, GEMINI_MODEL
+from config.settings import GOOGLE_API_KEY, GEMINI_MODEL
 
 # Initialize Gemini
 llm = ChatGoogleGenerativeAI(

@@ -1,9 +1,10 @@
+
 import streamlit as st
 
-from rag_pipeline import process_pdfs, ask_question
+from backend.rag_pipeline import process_pdfs, ask_question
+from utils.pipeline_tracker import PipelineTracker
 
 
-# Page configuration
 st.set_page_config(
     page_title="AI PDF Chatbot",
     page_icon="📚",
@@ -11,15 +12,20 @@ st.set_page_config(
 )
 
 
-# Initialize session state
-if "vector_store" not in st.session_state:
-    st.session_state.vector_store = None
+# Initialize shared session state
+defaults = {
+    "vector_store": None,
+    "messages": [],
+    "indexing_tracker": None,
+    "question_tracker": None
+}
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+for key, value in defaults.items():
+
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 
-# Application title
 st.title("📚 AI-Powered PDF Chatbot")
 
 st.caption(
@@ -27,7 +33,6 @@ st.caption(
 )
 
 
-# Function to display retrieved sources
 def display_sources(sources):
 
     with st.expander("View retrieved sources"):
@@ -59,7 +64,10 @@ with st.sidebar:
         accept_multiple_files=True
     )
 
-    if st.button("Process PDFs", use_container_width=True):
+    if st.button(
+        "Process PDFs",
+        use_container_width=True
+    ):
 
         if not uploaded_files:
 
@@ -67,16 +75,26 @@ with st.sidebar:
 
         else:
 
-            # Reset previous documents and chat
             st.session_state.vector_store = None
             st.session_state.messages = []
+            st.session_state.question_tracker = None
+
+            # Create a fresh indexing tracker
+            st.session_state.indexing_tracker = (
+                PipelineTracker()
+            )
 
             try:
 
                 with st.spinner("Processing your PDFs..."):
 
                     st.session_state.vector_store = (
-                        process_pdfs(uploaded_files)
+                        process_pdfs(
+                            uploaded_files,
+                            tracker=(
+                                st.session_state.indexing_tracker
+                            )
+                        )
                     )
 
                 st.success("PDFs indexed successfully!")
@@ -96,18 +114,28 @@ with st.sidebar:
             st.session_state.vector_store.index.ntotal
         )
 
-    if st.button("Clear Chat", use_container_width=True):
+    st.page_link(
+        "pages/1_RAG_Visualizer.py",
+        label="Open RAG Pipeline Visualizer",
+        icon="📊"
+    )
+
+    if st.button(
+        "Clear Chat",
+        use_container_width=True
+    ):
 
         st.session_state.messages = []
+        st.session_state.question_tracker = None
 
         st.rerun()
 
     st.divider()
 
-    st.caption("AI-Powered PDF Chatbot using RAG")
+    st.caption("Conversational RAG Chatbot")
 
 
-# Display previous chat messages
+# Display previous messages
 for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
@@ -126,7 +154,6 @@ question = st.chat_input(
 )
 
 
-# Handle user question
 if question:
 
     st.session_state.messages.append({
@@ -140,13 +167,22 @@ if question:
 
     with st.chat_message("assistant"):
 
+        # Create a tracker for the latest question
+        st.session_state.question_tracker = (
+            PipelineTracker()
+        )
+
         try:
 
             with st.spinner("Generating answer..."):
 
                 answer, sources = ask_question(
                     st.session_state.vector_store,
-                    question
+                    question,
+                    st.session_state.messages[:-1],
+                    tracker=(
+                        st.session_state.question_tracker
+                    )
                 )
 
             st.markdown(answer)
@@ -159,15 +195,21 @@ if question:
                 "sources": sources
             })
 
+            st.page_link(
+                "pages/1_RAG_Visualizer.py",
+                label="Inspect how this answer was generated",
+                icon="🔍"
+            )
+
         except Exception as error:
 
             st.error(f"Unable to generate answer: {error}")
 
 
-# Initial instructions
 if st.session_state.vector_store is None:
 
     st.info(
-        "Upload PDF documents using the sidebar "
-        "and click Process PDFs to start chatting."
+        "Upload PDFs using the sidebar and click "
+        "Process PDFs to start chatting."
     )
+

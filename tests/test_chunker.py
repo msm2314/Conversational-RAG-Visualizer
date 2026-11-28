@@ -1,8 +1,8 @@
-from pdf_processor import extract_pdf_text
-from text_chunker import split_documents
+from backend.pdf_processor import extract_pdf_text
+from backend.text_chunker import split_documents
 
 
-with open("sample.pdf", "rb") as pdf_file:
+with open("data/sample.pdf", "rb") as pdf_file:
 
     documents = extract_pdf_text([pdf_file])
 

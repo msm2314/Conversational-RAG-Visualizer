@@ -1,9 +1,9 @@
-from pdf_processor import extract_pdf_text
-from text_chunker import split_documents
-from embeddings import get_embedding_model
+from backend.pdf_processor import extract_pdf_text
+from backend.text_chunker import split_documents
+from backend.embeddings import get_embedding_model
 
 
-with open("sample.pdf", "rb") as pdf_file:
+with open("data/sample.pdf", "rb") as pdf_file:
 
     documents = extract_pdf_text([pdf_file])
 

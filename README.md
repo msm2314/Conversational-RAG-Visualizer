@@ -1,5 +1,4 @@
-
-# AI-Powered PDF Chatbot using RAG
+# Conversational RAG Visualizer
 
 An intelligent document question-answering application built using
 Retrieval-Augmented Generation (RAG), Google Gemini, LangChain,
@@ -7,6 +6,12 @@ FAISS and Streamlit.
 
 The application allows users to upload multiple PDF documents
 and interact with their content through natural language questions.
+
+**Inspect every stage of a real PDF question-answering pipeline, from extracted text and embeddings to FAISS retrieval and Gemini responses.**
+
+Base implementation: [Pdf-ChatBot](https://github.com/msm2314/Pdf-ChatBot).
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white) ![Gemini](https://img.shields.io/badge/Google-Gemini-4285F4) ![FAISS](https://img.shields.io/badge/Vector_Search-FAISS-555555)
 
 ## Features
 
@@ -25,6 +30,21 @@ and interact with their content through natural language questions.
 - Session-based conversation memory
 - Environment-based API key management
 
+## Interactive pipeline visualizer
+
+Open the **RAG Visualizer** page after processing a PDF or asking a question. Four tabs expose actual session data:
+
+| Tab | What you can inspect |
+|---|---|
+| Pipeline Flow | Stage order, completion status and errors |
+| Document Processing | Extracted pages, chunk text and lengths, actual embedding values, FAISS index and document mappings |
+| Question Answering | Original and rewritten questions, query vector, ranked squared L2 distances, formatted prompts, raw Gemini response and citation mapping |
+| Performance | Recorded stage durations and generation token metadata when available |
+
+The visualizer reuses recorded data; viewing it does not make additional Gemini requests. It displays the latest question trace and current indexing trace, not live animation or hidden model reasoning.
+
+![RAG architecture diagram](assets/architecture.png)
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -37,6 +57,7 @@ and interact with their content through natural language questions.
 | PyPDF | PDF text extraction |
 | Streamlit | Web interface |
 | Python-dotenv | Environment configuration |
+| pandas | Visualization data tables and charts |
 
 ## System Architecture
 
@@ -70,26 +91,17 @@ flowchart TD
 ## Project Structure
 
 ```text
-Pdf-ChatBot/
+Conversational-RAG-Visualizer/
 ├── app.py
-├── config.py
-├── pdf_processor.py
-├── text_chunker.py
-├── embeddings.py
-├── vector_store.py
-├── retriever.py
-├── llm.py
-├── rag_pipeline.py
-├── test_gemini.py
-├── test_pdf.py
-├── test_chunker.py
-├── test_embeddings.py
-├── test_vector_store.py
-├── test_retriever.py
-├── test_llm.py
-├── test_rag.py
-├── sample.pdf
+├── backend/          # Extraction, chunking, embeddings, retrieval, LLM, pipeline
+├── config/           # settings.py
+├── utils/            # pipeline_tracker.py
+├── pages/            # 1_RAG_Visualizer.py
+├── tests/            # Manual module and integration scripts
+├── data/             # sample.pdf
+├── assets/           # architecture.png
 ├── requirements.txt
+├── .env.example
 ├── .gitignore
 └── README.md
 ```
@@ -99,22 +111,22 @@ Pdf-ChatBot/
 | File | Responsibility |
 |---|---|
 | app.py | Streamlit frontend |
-| config.py | Centralized configuration |
-| pdf_processor.py | PDF text and metadata extraction |
-| text_chunker.py | Recursive document splitting |
-| embeddings.py | Gemini embedding integration |
-| vector_store.py | FAISS vector indexing |
-| retriever.py | Semantic similarity search |
-| llm.py | Answer generation, question rewriting and citations |
-| rag_pipeline.py | Backend workflow orchestration |
+| config/settings.py | Centralized configuration |
+| backend/pdf_processor.py | PDF text and metadata extraction |
+| backend/text_chunker.py | Recursive document splitting |
+| backend/embeddings.py | Gemini embedding integration |
+| backend/vector_store.py | FAISS vector indexing |
+| backend/retriever.py | Semantic similarity search |
+| backend/llm.py | Answer generation, question rewriting and citations |
+| backend/rag_pipeline.py | Backend workflow orchestration |
 
 ## Installation
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/msm2314/Pdf-ChatBot.git
-cd Pdf-ChatBot
+git clone https://github.com/msm2314/Conversational-RAG-Visualizer.git
+cd Conversational-RAG-Visualizer
 ```
 
 ### 2. Create a virtual environment
@@ -174,10 +186,11 @@ Open http://localhost:8501 in your browser.
 5. Ask questions about the uploaded documents.
 6. View generated answers and retrieved source excerpts.
 7. Ask contextual follow-up questions.
+8. Open the RAG Visualizer from the sidebar to inspect the execution trace.
 
 ## Configuration
 
-The configuration parameters are defined in `config.py`.
+The configuration parameters are defined in `config/settings.py`.
 
 | Parameter | Value |
 |---|---|
@@ -202,9 +215,23 @@ User: When was it released?
 Assistant: Java was first released in 1995.
 [sample.pdf, Page 1]
 
+## Testing
+
+From the project root, with the virtual environment activated:
+
+```bash
+python -m tests.test_pdf
+python -m tests.test_gemini
+python -m tests.test_rag
+```
+
+The sample document is in `data/sample.pdf`. Gemini tests require an API key and consume quota.
+
 ## Limitations
 
-- Requires an internet connection and a Gemini API key.
+- Traces retain document text and vectors in memory, which increases memory use for large PDFs.
+
+- Requires an internet connection and a Gemini API key. Document text and questions are sent to Google for embeddings and generation; avoid uploading sensitive documents without appropriate authorization.
 - Subject to Gemini API quotas and pricing.
 - Scanned PDFs require OCR before text extraction.
 - FAISS indexes are stored in memory.

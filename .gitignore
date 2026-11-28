@@ -1,0 +1,22 @@
+# Virtual environments
+venv/
+.venv/
+
+# Secret credentials
+.env
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated vector indexes
+faiss_index/
+
+# IDE configuration
+.idea/
+.vscode/
+
+# System files
+.DS_Store
